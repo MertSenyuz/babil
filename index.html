@@ -78,14 +78,17 @@
     txt.textContent = m;
   }, 400);
 
+  const startTime = Date.now();
   window.addEventListener('load', ()=>{
     clearInterval(iv);
     bar.style.width = '100%';
     txt.textContent = msgs[3];
+    const elapsed = Date.now() - startTime;
+    const wait = Math.max(0, 1500 - elapsed);
     setTimeout(()=>{
       splash.style.opacity = '0';
       setTimeout(()=>{ splash.style.display='none'; }, 800);
-    }, 500);
+    }, wait);
   });
 })();
 </script>
