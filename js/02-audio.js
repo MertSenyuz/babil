@@ -13,6 +13,7 @@ function getAudioCtx(){
 
 // Temel ses üretici — sinüs dalgası, reverb ile
 function playTone(freq, duration, volume=0.18, type='sine', delay=0){
+  if(_sfxVolume<=0) return;
   const ctx = getAudioCtx();
   if(!ctx) return;
   try{
@@ -34,7 +35,7 @@ function playTone(freq, duration, volume=0.18, type='sine', delay=0){
     osc.frequency.exponentialRampToValueAtTime(freq * 0.92, ctx.currentTime + delay + duration);
 
     gain.gain.setValueAtTime(0, ctx.currentTime + delay);
-    gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + delay + 0.01);
+    gain.gain.linearRampToValueAtTime(volume*_sfxVolume, ctx.currentTime + delay + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
 
     osc.start(ctx.currentTime + delay);
@@ -126,15 +127,22 @@ function sfxUnlock(){
 
 // ── SES AÇMA/KAPATMA ──
 let _sfxOn = true;
+let _sfxVolume = 1;   // efekt ses seviyesi 0–1 (ses ayarları paneli)
 function toggleSfx(){
   _sfxOn = !_sfxOn;
   localStorage.setItem('babil_sfx', _sfxOn?'1':'0');
   showToast(_sfxOn ? '🔊 Ses açık' : '🔇 Ses kapalı');
   updateSfxBtn();
-  if(typeof musSync==='function') musSync();   // arka plan müziği de (44-music.js)
+  if(typeof soundUpdateBtn==='function') soundUpdateBtn();
+}
+function setSfxVolume(v){
+  _sfxVolume = Math.max(0, Math.min(1, v));
+  try{ localStorage.setItem('babil_sfx_volume', _sfxVolume); }catch(e){}
 }
 function loadSfxPref(){
   _sfxOn = localStorage.getItem('babil_sfx') !== '0';
+  const v = parseFloat(localStorage.getItem('babil_sfx_volume'));
+  if(!isNaN(v)) _sfxVolume = Math.max(0, Math.min(1, v));
 }
 function updateSfxBtn(){
   document.querySelectorAll('.sfx-toggle-btn').forEach(b=>{ b.textContent = _sfxOn?'🔊':'🔇'; });

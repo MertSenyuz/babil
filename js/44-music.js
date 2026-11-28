@@ -2,7 +2,7 @@
 // MÜZİK — medeniyete göre arka plan müziği
 // applyMapCiv() (35-civilizations.js) her dönem değişiminde musPlay() çağırır.
 // Kendi parçası olmayan dönemde Babil müziği çalmaya devam eder.
-// 🔊 düğmesi (toggleSfx, 02-audio.js) müziği de açıp kapatır.
+// Müzik efektlerden bağımsız açılıp kapanır (musToggle); ses ayarları paneli: 47-sound-settings.js
 // Tarayıcılar ilk dokunuştan önce sesi engeller → müzik ilk dokunuşta başlar.
 // ══════════════════════════════════════════════
 const MUSIC_TRACKS = {
@@ -19,7 +19,10 @@ const MUSIC_TRACKS = {
 const MUS_FALLBACK = 'babylon';
 const MUS_FADE_MS  = 800;
 
-const MUS = {audio:null, src:null, want:null, volume:0.35, unlocked:false};
+function musStored(key, def){ try{ const v=localStorage.getItem(key); return v==null ? def : v; }catch(e){ return def; } }
+const MUS = {audio:null, src:null, want:null, unlocked:false,
+  enabled: musStored('babil_music','1') !== '0',
+  volume:  Math.max(0, Math.min(1, +musStored('babil_music_volume', 0.35) || 0))};
 
 function musTrack(civKey){ return MUSIC_TRACKS[civKey] || MUSIC_TRACKS[MUS_FALLBACK]; }
 
@@ -41,7 +44,7 @@ function musPlay(civKey){
   musSync();
 }
 function musSync(){
-  const src = (typeof _sfxOn==='undefined' || _sfxOn) && MUS.unlocked ? MUS.want : null;
+  const src = MUS.enabled && MUS.unlocked ? MUS.want : null;
   if(src===MUS.src && (!MUS.audio || !MUS.audio.paused)) return;
   const old = MUS.audio;
   MUS.src = src; MUS.audio = null;
@@ -58,7 +61,14 @@ function musSync(){
 
 function musSetVolume(v){
   MUS.volume = Math.max(0, Math.min(1, v));
-  if(MUS.audio) MUS.audio.volume = MUS.volume;
+  if(MUS.audio){ cancelAnimationFrame(MUS.audio._raf); MUS.audio.volume = MUS.volume; }
+  try{ localStorage.setItem('babil_music_volume', MUS.volume); }catch(e){}
+}
+
+function musToggle(){
+  MUS.enabled = !MUS.enabled;
+  try{ localStorage.setItem('babil_music', MUS.enabled?'1':'0'); }catch(e){}
+  musSync();
 }
 
 // İlk dokunuş/tuş: tarayıcının ses kilidini aç
