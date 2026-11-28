@@ -2,7 +2,7 @@
 // ENERJİ
 // ══════════════════════════════════════════════
 let energyTimerInterval;
-const ENERGY_REGEN_MS = 3*60*1000;   // 3 dakikada +1
+const ENERGY_REGEN_MS = 15*60*1000;  // 15 dakikada +1
 
 // Geçen sürede biriken enerjiyi ekler. Sayaç "şimdi"ye değil kazanılan dilimler kadar ilerler:
 // sıradaki enerjiye doğru biriken süre kaybolmaz; telefon uykudan uyanınca kaçırılan tüm enerjiler gelir.
